@@ -1,6 +1,8 @@
 package io.github.darkkronicle.advancedchatmacros.util;
 
 import com.electronwill.nightconfig.core.file.FileConfig;
+import com.electronwill.nightconfig.core.io.ParsingException;
+import io.github.darkkronicle.advancedchatmacros.AdvancedChatMacros;
 import lombok.experimental.UtilityClass;
 
 import java.io.File;
@@ -17,7 +19,16 @@ public class TomlUtils {
 
     public FileConfig loadFile(File file) {
         FileConfig config = FileConfig.of(file);
-        config.load();
+        try {
+            config.load();
+        } catch (ParsingException e) {
+            // An empty or corrupt TOML file (for example a write interrupted by a crash) must not
+            // take the whole client down. Fall back to an empty config: loading then uses the
+            // defaults, and the next save rewrites a valid file.
+            AdvancedChatMacros.LOGGER.warn(
+                    "Config file {} is empty or corrupt, ignoring it and using defaults: {}",
+                    file.getName(), e.getMessage());
+        }
         return config;
     }
 
