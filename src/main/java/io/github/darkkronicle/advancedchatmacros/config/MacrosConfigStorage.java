@@ -59,7 +59,6 @@ public class MacrosConfigStorage implements IConfigHandler {
         }
         if (configFile.isFile() && configFile.canRead()) {
             FileConfig config = TomlUtils.loadFile(configFile);
-            config.load();
             Optional<Config> general = config.getOptional(ConfigStorage.General.NAME);
             if (general.isEmpty()) {
                 config.close();
@@ -82,7 +81,6 @@ public class MacrosConfigStorage implements IConfigHandler {
         if ((dir.exists() && dir.isDirectory()) || dir.mkdirs()) {
             File file = dir.toPath().resolve(CONFIG_FILE_NAME).toFile();
             FileConfig config = TomlUtils.loadFile(file);
-            config.load();
             for (SaveableConfig<? extends TomlOption<?>> option : General.OPTIONS) {
                 config.set(Arrays.asList(General.NAME, option.key), option.config.getToml());
             }
